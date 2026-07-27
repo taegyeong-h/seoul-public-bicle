@@ -1,3 +1,27 @@
+-- CREATE SCHEMA IF NOT EXISTS dw;
+--
+-- DROP TABLE IF EXISTS dw.fact_bike_rent_daily;
+--
+-- CREATE TABLE dw.fact_bike_rent_daily (
+--     rent_dt       DATE NOT NULL,
+--     rent_id       VARCHAR(50) NOT NULL,
+--     rent_no       INTEGER,
+--     rent_nm       TEXT,
+--     rent_type     VARCHAR(50) NOT NULL,
+--     gender_cd     VARCHAR(20) NOT NULL,
+--     age_type      VARCHAR(20) NOT NULL,
+--     use_cnt       INTEGER DEFAULT 0,
+--     exer_amt      DOUBLE PRECISION DEFAULT 0,
+--     carbon_amt    DOUBLE PRECISION DEFAULT 0,
+--     move_meter    DOUBLE PRECISION DEFAULT 0,
+--     move_time     INTEGER DEFAULT 0,
+--     created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--     last_updated  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+--
+--     -- 복합 기본키(PK) 설정으로 중복 방지
+--     CONSTRAINT pk_fact_bike_rent_daily PRIMARY KEY (rent_dt, rent_id, rent_type, gender_cd, age_type)
+-- );
+
 WITH cleaned_ods AS (
     SELECT
         -- ODS의 rent_dt(TEXT)를 DW의 DATE 타입으로 형변환

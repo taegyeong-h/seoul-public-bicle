@@ -14,8 +14,9 @@ class OpenApiClient:
         self.api_key = api_key
         self.base_url = "http://openapi.seoul.go.kr:8088"
 
+
     def _send_request(self, url: str) -> dict:
-        """원천 API 서버에 안정적으로 3회 재시도 노크를 날리는 네트워크 통신 전담 함수."""
+        """외부 API의 순간 장애에 대응하기 위해 지수 백오프 기반 3회 재시도 """
         max_retries = 3
         backoff_factor = 2
         for attempt in range(max_retries):   # 0,1,2
@@ -30,7 +31,9 @@ class OpenApiClient:
         return {}
 
     def fetch_fact_stream(self, service_name: str, rent_dt: str) -> list:
-        """특정 일자의 Fact 테이블를 1,000건씩 제너레이터(Stream)로 뱉어내는 함수"""
+        """[Fact 데이터 전용 대용량 스트리밍 수집기]
+        특정 일자의 거대 트랜잭션(Fact) 데이터를 1,000건 단위로 분할 수집하여 제너레이터(Stream) 형태로 반환하는 함수.
+        """
         start_index = 1
         api_page_size = 1000
 
@@ -98,7 +101,7 @@ class OpenApiClient:
             all_rows.extend(rows)   ## rows 자체가 [] 로 되어있기에 append로 받으면 이중 리스트 구조가 된다 그래서 extend 함수로 리스트를 언패킹 해준 후 넣어야한다
 
             if len(rows) < page_size:
-                print(f"ℹ️ 마지막 페이지에 도달했습니다. (가져온 행: {len(rows)}개)")
+                print(f" 마지막 페이지에 도달했습니다. (가져온 행: {len(rows)}개)")
                 break
 
             start_index += page_size
