@@ -58,14 +58,16 @@ WHEN NOT MATCHED THEN
         CURRENT_TIMESTAMP,
         FALSE
     );
--- =======================================================================
--- [2단계] DW 소프트 딜리트 (Soft Delete)
---   - 오늘 들어온 ODS 목록에 없어진 대여소는 삭제 처리 (is_deleted = TRUE)
--- =======================================================================
+
+-- target에는 데이터가 있지만 source에는 없다면,
+-- 1. 타겟 테이블 is_deleted 컬럼을 false -> true
+-- 2. 타겟 테이블 last_updated: 현재 날짜/시각 (상태 변경 시점 기록)
 UPDATE {target_table} AS target
 SET is_deleted = TRUE,
     last_updated = CURRENT_TIMESTAMP
 WHERE target.is_deleted = FALSE
-  AND target.station_cd NOT IN (
-      SELECT stationid FROM {source_table}
+  AND NOT EXISTS (
+      SELECT 1
+      FROM {source_table} AS source
+      WHERE source.stationid = target.station_cd
   );
