@@ -117,9 +117,11 @@ class OpenApiClient:
             base_path: str
     ):
         """
-        OpenApiClient의 제너레이터를 받아 5만 건 단위로 메모리 방어선(Flush)을 구축하고
         S3/로컬 파티션에 Parquet 파일로 밀어 넣는 파이프라인 독립 함수
+        PyArrow Low-Level 메모리 제어 + S3 스트리밍 + 5만 건 단위 메모리 방어선(Flush) 전송 프로토콜
         """
+        # 해당 경로가 "s3://my-bucket/..." 또는 "D:/workspace/..." 인지 파이썬이 스스로 알아채게 만드는 FileSystem 드라이버 객체
+
         result = pafs.FileSystem.from_uri(base_path) # URI 문자열("s3://...")을 재료로 써서 FileSystem 드라이버 객체를 만들어라!" (S3FileSystem, "my-bucket/fact")
         fs = result[0]  # S3FileSystem         반환값:  <pyarrow._fs.S3FileSystem object at 0x0000021A58D8C3F0>,
         clean_path = result[1] # "my-bucket/fact"
@@ -136,6 +138,7 @@ class OpenApiClient:
 
         print(f"\n [Fact Engine 가동] 기간: {start_date} ~ {end_date} ")
 
+        # 날짜별 파티션 경로 생성
         for rent_dt in date_list:
             year, month, day = rent_dt[:4], rent_dt[4:6], rent_dt[6:]
             target_file_path = f"{clean_path}/{service_name}/year={year}/month={month}/day={day}/data.parquet"
@@ -146,11 +149,13 @@ class OpenApiClient:
             buffer_rows = []
             writer, stream = None, None
 
-            # 1. client 객체의 제너레이터 스트림을 가져와 순회 API 1,000건씩 가져와서 메모리 바구니에 담기
+            # 모든 파일을 로컬 메모리(list)에 다 담아두고 한번에 저장하려 하면 OOM(Out of Memory)
+            # API에서 1,000건씩 임시 바구니(buffer_rows)에 담아 5만개씩 목적지에 전송
+
             for rows_chunk in client.fetch_fact_stream(service_name, rent_dt):
                 buffer_rows.extend(rows_chunk)
 
-                # 2. 5만 건 임계치 도달 시 메모리가 터지기 전에 디스크/클라우드로 즉시 밀어내기 (Flush)
+                # 2. 5만 건 임계치 도달 시 메모리가 터지기 전에 클라우드로 즉시 밀어내기 (Flush)
                 if len(buffer_rows) >= MEMORY_FLUSH_LIMIT:
                     """
                     pa.Table : 파이썬 리스트(pylist)에 담긴 5만 건을, Parquet으로 저장할 수 있는 PyArrow 표
@@ -170,7 +175,7 @@ class OpenApiClient:
                     # 4) 메모리 비우기 (OOM 방지 핵심!)
                     buffer_rows.clear()
 
-            # 잔여 찌꺼기 처리
+            #  5만 건으로 딱 떨어지지 않고 남은 데이터 (예: 12,340건) 마저 적재
             if buffer_rows:  # 루프가 끝났는데 바구니에 남은 데이터가 있다면 (예: 12,340건)
                 batch_table = pa.Table.from_pylist(buffer_rows)
 
@@ -181,11 +186,11 @@ class OpenApiClient:
                 writer.write_table(batch_table) # 남은 찌꺼기 마저 기록
                 buffer_rows.clear()
 
-            # 4단계: 자원 반납 및 마감 (Close)
+            # 자원 반납 및 마감 (Close)
             if writer:
                 writer.close() # Parquet 메타데이터(Footer)를 마무리 짓고 파일 닫기
             if stream:
                 stream.close() # OS/네트워크 스트림 자원 완전히 해제
-            print(f" ✅ {rent_dt} 일자 하이브 파티션 최종 마감 및 메모리(Heap) 소멸 완료.")
+            print(f" ✅ {rent_dt} 일자 데이터 Parquet 데이터 적재")
 
         print("\n 모든 기간의 트랜잭션(Fact) 데이터 [Extract ➡️ Load] 스트리밍 적재가 대성공으로 종료되었습니다.")
