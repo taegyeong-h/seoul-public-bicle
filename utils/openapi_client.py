@@ -4,10 +4,10 @@ import os
 import time
 import pyarrow as pa
 import pyarrow.fs as pafs  # 범용 파일시스템 모듈  File System의 약자로, 파일 및 스토리지 입출력
-import pyarrow.parquet as pq
+import pyarrow.parquet as pq # PyArrow Table 표 데이터를 .parquet 파일 형태로 압축·저장·읽기 수행
 import requests
 
-MEMORY_FLUSH_LIMIT = int(os.getenv("DATA_FLUSH_LIMIT", 50000))
+MEMORY_FLUSH_LIMIT = int(os.getenv("DATA_FLUSH_LIMIT", 50000)) # MEMORY_FLUSH_LIMIT = 50000 (숫자 50000)
 
 class OpenApiClient:
     def __init__(self, api_key: str):
@@ -101,7 +101,6 @@ class OpenApiClient:
             all_rows.extend(rows)   ## rows 자체가 [] 로 되어있기에 append로 받으면 이중 리스트 구조가 된다 그래서 extend 함수로 리스트를 언패킹 해준 후 넣어야한다
 
             if len(rows) < page_size:
-                print(f" 마지막 페이지에 도달했습니다. (가져온 행: {len(rows)}개)")
                 break
 
             start_index += page_size

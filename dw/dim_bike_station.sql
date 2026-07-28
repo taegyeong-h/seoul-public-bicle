@@ -17,7 +17,7 @@ MERGE INTO {target_table} AS target
 USING {source_table} AS source
 ON (target.station_cd = source.stationid)
 
--- 1. 기존에 존재하는 대여소 정보 수정 (UPDATE)
+-- 1. 원천 데이터 변경
 WHEN MATCHED THEN
     UPDATE SET
         station_no           = CAST(NULLIF(SPLIT_PART(source.stationname, '.', 1), '') AS INTEGER),
@@ -30,7 +30,7 @@ WHEN MATCHED THEN
         last_updated         = CURRENT_TIMESTAMP,
         is_deleted           = FALSE
 
--- 2. 신규 대여소 정보 추가 (INSERT)
+-- 2. 원천 데이터 컬럼 추가
 WHEN NOT MATCHED THEN
     INSERT (
         station_cd,
@@ -59,9 +59,8 @@ WHEN NOT MATCHED THEN
         FALSE
     );
 
--- target에는 데이터가 있지만 source에는 없다면,
--- 1. 타겟 테이블 is_deleted 컬럼을 false -> true
--- 2. 타겟 테이블 last_updated: 현재 날짜/시각 (상태 변경 시점 기록)
+-- Soft Delete
+-- 타겟 테이블 ID는 존재 하지만, 소스 테이블 ID 값은 존재하지 않는다면
 UPDATE {target_table} AS target
 SET is_deleted = TRUE,
     last_updated = CURRENT_TIMESTAMP
