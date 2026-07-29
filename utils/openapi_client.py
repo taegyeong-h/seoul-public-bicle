@@ -113,7 +113,7 @@ class OpenApiClient:
             service_name: str,
             start_date: str,
             end_date: str,
-            base_path: str
+            base_path: str,
     ):
         """
         S3/로컬 파티션에 Parquet 파일로 밀어 넣는 파이프라인 독립 함수

@@ -1,9 +1,34 @@
+# ==============================================================================
+# 🚨 [개발자 필독 / GUIDELINE & OPERATIONAL NOTICE]
+#
+# 1️⃣ [최초 환경 구축 및 파일 수정 후 동기화 (기본 정석)]
+#    • Git clone 후 최초 설정 시 또는 pyproject.toml(packages 경로 등) 수정 후:
+#      👉  poetry install
+#      (※ poetry.lock에 검증되어 고정된 라이브러리 버전을 '그대로 유지'하면서
+#          가상환경 동기화 및 내 프로젝트(src) 소스 패키지만 안전하게 등록합니다.)
+#
+# 2️⃣ [새 라이브러리 추가 시 (Add Library)]
+#    • 'pip install' 대신 반드시 아래 명령어로 설치해야 pyproject.toml/lock에 기록됩니다:
+#      👉  poetry add <라이브러리명>      (예: poetry add pandas)
+#      👉  poetry add <라이브러리명> --group dev  (개발용 도구 추가 시)
+#
+# 3️⃣ ⚠️ [주의 / 절대 경고] 'poetry update' 함부로 사용 금지!
+#    • 'poetry update'는 lock 파일에 고정된 외부 라이브러리들을 최신 버전으로 강제 갱신합니다.
+#    • 라이브러리 버전 변경으로 인해 기존 코드가 깨지거나 언어/엔진 호환성 문제가
+#      발생할 수 있으므로, 단순 파일 수정 후에는 무조건 'poetry install'을 사용하십시오!
+#
+# 4️⃣ [최상위 디렉토리명 작성 규칙 (Project Naming Convention)]
+#    • 프로젝트 최상위 루트 폴더명은 pyproject.toml 의 'name' 설정값인
+#      [seoul-public-bike] 와 동일하게 유지하는 것을 강력히 권장합니다.
+#      (※ 폴더명이 다를 경우 Poetry 가상환경(.venv) 매핑 및 경로 인식에 혼선 발생)
+# ==============================================================================
+
 [project]
 name = "seoul-public-bike"
 version = "0.1.0"
-description = ""
+description = "Seoul Public Bike Data Pipeline"
 authors = [
-    {name = "taegyeong-h",email = "a01026676497@gmail.com"}
+    {name = "taegyeong-h", email = "a01026676497@gmail.com"}
 ]
 requires-python = ">=3.14"
 dependencies = [
@@ -14,10 +39,15 @@ dependencies = [
     "psycopg2-binary (>=2.9.12,<3.0.0)",
     "adbc-driver-postgresql (>=1.11.0,<2.0.0)",
     "s3fs (>=2026.6.0,<2027.0.0)",
-    "boto3 (<1.43.0)"
+    "boto3 (<1.43.0)",
+    "pyathena (>=3.35.3,<4.0.0)",
+    "pyprojroot (>=0.3.0,<0.4.0)"
 ]
-
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.poetry]
+# ★ Poetry 전용 특수 설정: 환경이 바뀌어도 src 폴더를 소스 패키지 뿌리로 자동 지정!
+packages = [{include = "*", from = "src"}]
