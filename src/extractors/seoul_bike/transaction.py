@@ -1,4 +1,4 @@
-from common.http_client import HttpClient
+from common.source import HttpClient
 
 BASE_URL = "http://openapi.seoul.go.kr:8088"
 
