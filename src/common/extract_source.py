@@ -2,9 +2,6 @@ import time
 import requests
 
 
-
-
-
 def fetch_api_json(url: str) -> dict:
     """
     외부 API의 순간 장애에 대응하기 위해 지수 백오프 기반 3회 재시도

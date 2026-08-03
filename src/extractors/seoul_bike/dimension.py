@@ -1,14 +1,7 @@
-from pathlib import Path
-import tomllib
-from utils.config import load_config
-from common.source import fetch_api_json
-
-config = load_config()
-BASE_URL = config["seoul_api_global"]["base_url"]
-API_KEY = config["seoul_api_global"]["api_key"]
+from common.extract_source import fetch_api_json
 
 
-def fetch_seoul_dimension(service_name: str) -> list:
+def fetch_seoul_dimension(service_name: str, base_url: str, api_key: str) -> list[dict]:
     """서울시 따릉이 기준 데이터"""
     all_rows = []
     start_index = 1
@@ -18,7 +11,7 @@ def fetch_seoul_dimension(service_name: str) -> list:
 
     while True:
         end_index = start_index + page_size - 1
-        url = f"{BASE_URL}/{API_KEY}/json/{service_name}/{start_index}/{end_index}"
+        url = f"{base_url}/{api_key}/json/{service_name}/{start_index}/{end_index}"
 
         data = fetch_api_json(url)
         if not data:
