@@ -16,8 +16,6 @@ def extract_fact_chunks(service_name: str,
     """데일리 배치"""
     start_index = 1
     api_page_size = 1000
-
-    print(f"[fact] {service_name} 수집 시작")
     while True:
         end_index = start_index + api_page_size -1
         url = f"{base_url}/{api_key}/json/{service_name}/{start_index}/{end_index}/{rent_dt}"
@@ -70,7 +68,7 @@ def load_to_s3_parquet(
     PyArrow Low-Level 메모리 제어 + S3 스트리밍 + 5만 건 단위 메모리 방어선(Flush) 전송 프로토콜
     """
     # 해당 경로가 "s3://my-bucket/..." 또는 "D:/workspace/..." 인지 파이썬이 스스로 알아채extract_fact_chunks게 만드는 FileSystem 드라이버 객체
-    # boto3와 달리 AWS_ACCESS_KEY_ID가 없기에, os.enviro을 넣어줘야 한다 
+    # boto3와 달리 AWS_ACCESS_KEY_ID가 없기에, os.enviro을 넣어줘야 한다
     result = pafs.FileSystem.from_uri(base_path) # URI 문자열("s3://...")을 재료로 써서 FileSystem 드라이버 객체를 만들어라!" (S3FileSystem, "my-bucket/fact")
     fs = result[0]  # S3FileSystem         반환값:  <pyarrow._fs.S3FileSystem object at 0x0000021A58D8C3F0>,
     clean_path = result[1] # "my-bucket/fact"
@@ -141,6 +139,6 @@ def load_to_s3_parquet(
             writer.close() # Parquet 메타데이터(Footer)를 마무리 짓고 파일 닫기
         if stream:
             stream.close() # OS/네트워크 스트림 자원 완전히 해제
-        print(f" ✅ {rent_dt} 일자 데이터 Parquet 데이터 적재")
+        print(f" {rent_dt} 일자 데이터 Parquet 데이터 적재")
 
     print("\n 모든 기간의 트랜잭션(Fact) 데이터 [Extract ➡️ Load] 스트리밍 적재가 대성공으로 종료되었습니다.")
