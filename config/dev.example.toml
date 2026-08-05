@@ -6,7 +6,7 @@ api_key = "SEOUL_API_KEY"
 [seoul_api_endpoints]
 # --- 팩트(Fact) 데이터 ---
 fact_rent_daily  = "tbCycleRentUseDayInfo"  # 대여 이력 일별 요약 (일배치)
-#fact_rent_hourly = "tbCycleRentData"        # 대여 이력 시간별/실시간 (미니배치)
+fact_rent_hourly = "tbCycleRentData"        # 대여 이력 시간별/실시간 (미니배치)
 
 # --- 디멘전(Dimension) 데이터 ---
 dim_station = "bikeList" # 대여소 마스터 정보
@@ -25,3 +25,6 @@ bucket_name = "S3_BUCKET_NAME"
 access_key_id = "AWS_ACCESS_KEY"
 secret_access_key = "AWS_SECRET_KEY"
 region = "ap-northeast-2"
+
+fact_prefix = "bronze/seoul_public_bike"
+dim_prefix = "bronze/seoul_public_bike"

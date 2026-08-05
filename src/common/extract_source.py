@@ -20,6 +20,10 @@ def fetch_api_json(url: str) -> dict:
                 time.sleep(backoff_factor ** attempt)
     return {}
 
+
+
+
+
 def read_postgres_table(table_name: str) -> list:
     """PostgreSQL 전용 수집 함수"""
     pass
