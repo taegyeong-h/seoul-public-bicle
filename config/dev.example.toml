@@ -1,30 +1,34 @@
+# 1. 프로젝트 기본 설정
+[project]
+domain = "seoul_public_bike"  # S3 경로 및 Glue DB 생성용 표준 도메인명
+
 [seoul_api_global]
 base_url = "http://openapi.seoul.go.kr:8088"
-api_key = "SEOUL_API_KEY"
+api_key = "YOUR_SEOUL_API_KEY"
 
-
+# 2. API 엔드포인트 목록
 [seoul_api_endpoints]
 # --- 팩트(Fact) 데이터 ---
 fact_rent_daily  = "tbCycleRentUseDayInfo"  # 대여 이력 일별 요약 (일배치)
 fact_rent_hourly = "tbCycleRentData"        # 대여 이력 시간별/실시간 (미니배치)
 
 # --- 디멘전(Dimension) 데이터 ---
-dim_station = "bikeList" # 대여소 마스터 정보
+dim_station = "bikeList"                    # 대여소 마스터 정보
 
-# 4. 대상 데이터베이스 설정
+# 3. 대상 데이터베이스 설정
 [database]
 db_type = "postgres"
-user = "Local_DB_USER"
-password = "Local_DB_PASSWORD"
+user = "YOUR_DB_USER"
+password = "YOUR_DB_PASSWORD"
 host = "127.0.0.1"
 port = 5432
-database_name = "db_name"
+database_name = "YOUR_DB_NAME"
 
+# 4. AWS 리소스 설정
 [aws]
-bucket_name = "S3_BUCKET_NAME"
-access_key_id = "AWS_ACCESS_KEY"
-secret_access_key = "AWS_SECRET_KEY"
+bucket_name = "YOUR_S3_BUCKET_NAME"
+access_key_id = "YOUR_AWS_ACCESS_KEY_ID"
+secret_access_key = "YOUR_AWS_SECRET_ACCESS_KEY"
 region = "ap-northeast-2"
-
-fact_prefix = "bronze/seoul_public_bike"
-dim_prefix = "bronze/seoul_public_bike"
+# Glue 크롤러 실행용 IAM Role ARN (계정 ID는 YOUR_ACCOUNT_ID 처리)
+glue_role_arn = "arn:aws:iam::YOUR_ACCOUNT_ID:role/AWSGlueServiceRole-seoul-bike-01"
